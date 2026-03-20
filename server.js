@@ -44,6 +44,7 @@ app.post('/merge', upload.fields([
 
   const {
     volume = '1.0',
+    origVolume = '1.0',
     audioOffset = '0',
     trimStart = '0',
     trimEnd = '',
@@ -54,6 +55,7 @@ app.post('/merge', upload.fields([
   const outputPath = path.join(OUTPUTS_DIR, outputName);
 
   const vol = parseFloat(volume) || 1.0;
+  const origVol = parseFloat(origVolume) || 1.0;
   const offset = parseFloat(audioOffset) || 0;
   const tStart = parseFloat(trimStart) || 0;
   const tEnd = trimEnd ? parseFloat(trimEnd) : null;
@@ -77,8 +79,9 @@ app.post('/merge', upload.fields([
   }
 
   if (keepOrig) {
-    // Mix original video audio with new audio
-    filterParts.push(`[0:a][newAudio]amix=inputs=2:duration=longest[mixedAudio]`);
+    // Apply volume to original audio, then mix with new audio
+    filterParts.push(`[0:a]volume=${origVol}[origAudio]`);
+    filterParts.push(`[origAudio][newAudio]amix=inputs=2:duration=longest[mixedAudio]`);
     audioMap = '[mixedAudio]';
   } else {
     audioMap = '[newAudio]';

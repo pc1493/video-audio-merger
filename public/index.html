@@ -197,6 +197,41 @@
       border-color: #818cf8;
     }
 
+    /* Volume track selector */
+    .vol-track-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .vol-tab {
+      flex: 1;
+      padding: 0.4rem 0.6rem;
+      border: 1px solid #3a3a55;
+      border-radius: 7px;
+      background: transparent;
+      color: #666680;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .vol-tab.active {
+      border-color: #818cf8;
+      background: rgba(129,140,248,0.12);
+      color: #818cf8;
+    }
+
+    .orig-volume-row {
+      display: none;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .orig-volume-row.visible { display: flex; }
+
     /* Toggle */
     .toggle-row {
       display: flex;
@@ -382,10 +417,33 @@
       <!-- Volume -->
       <div class="control-row">
         <div class="control-header">
-          <label for="volume">Audio Volume</label>
-          <span class="value-badge" id="volumeVal">100%</span>
+          <label>Volume</label>
         </div>
-        <input type="range" id="volume" min="0" max="2" step="0.01" value="1" />
+        <div class="vol-track-tabs">
+          <button class="vol-tab active" data-track="new" type="button">New Audio Track</button>
+          <button class="vol-tab" data-track="orig" type="button">Original Video Audio</button>
+        </div>
+
+        <!-- New audio volume -->
+        <div id="newVolumeRow">
+          <div class="control-header">
+            <label for="volume" style="font-size:0.75rem; color:#555570;">New Audio Level</label>
+            <span class="value-badge" id="volumeVal">100%</span>
+          </div>
+          <input type="range" id="volume" min="0" max="2" step="0.01" value="1" />
+        </div>
+
+        <!-- Original audio volume (only useful when keepOriginal is on) -->
+        <div class="orig-volume-row" id="origVolumeRow">
+          <div class="control-header">
+            <label for="origVolume" style="font-size:0.75rem; color:#555570;">Original Audio Level</label>
+            <span class="value-badge" id="origVolumeVal">100%</span>
+          </div>
+          <input type="range" id="origVolume" min="0" max="2" step="0.01" value="1" />
+          <div style="font-size:0.72rem; color:#555570; margin-top:0.2rem;">
+            Only applied when "Keep Original Video Audio" is enabled
+          </div>
+        </div>
       </div>
 
       <!-- Audio Offset -->
@@ -451,6 +509,10 @@
     const mergeBtn = document.getElementById('mergeBtn');
     const volumeSlider = document.getElementById('volume');
     const volumeVal = document.getElementById('volumeVal');
+    const origVolumeSlider = document.getElementById('origVolume');
+    const origVolumeVal = document.getElementById('origVolumeVal');
+    const volTabs = document.querySelectorAll('.vol-tab');
+    const origVolumeRow = document.getElementById('origVolumeRow');
     const audioOffsetSlider = document.getElementById('audioOffset');
     const offsetVal = document.getElementById('offsetVal');
     const trimStart = document.getElementById('trimStart');
@@ -461,9 +523,28 @@
     const progressText = document.getElementById('progressText');
     const statusMsg = document.getElementById('statusMsg');
 
+    // Volume tab switching
+    volTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        volTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        if (tab.dataset.track === 'orig') {
+          origVolumeRow.classList.add('visible');
+          document.getElementById('newVolumeRow').style.display = 'none';
+        } else {
+          origVolumeRow.classList.remove('visible');
+          document.getElementById('newVolumeRow').style.display = '';
+        }
+      });
+    });
+
     // Slider display updates
     volumeSlider.addEventListener('input', () => {
       volumeVal.textContent = Math.round(volumeSlider.value * 100) + '%';
+    });
+
+    origVolumeSlider.addEventListener('input', () => {
+      origVolumeVal.textContent = Math.round(origVolumeSlider.value * 100) + '%';
     });
 
     audioOffsetSlider.addEventListener('input', () => {
@@ -546,6 +627,7 @@
       formData.append('video', videoInput.files[0]);
       formData.append('audio', audioInput.files[0]);
       formData.append('volume', volumeSlider.value);
+      formData.append('origVolume', origVolumeSlider.value);
       formData.append('audioOffset', audioOffsetSlider.value);
       formData.append('trimStart', trimStart.value || '0');
       formData.append('trimEnd', trimEnd.value || '');
