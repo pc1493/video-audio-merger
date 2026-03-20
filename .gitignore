@@ -1,0 +1,10 @@
+node_modules/
+uploads/
+outputs/
+*.mp4
+*.mp3
+*.wav
+*.mov
+*.avi
+*.mkv
+.env

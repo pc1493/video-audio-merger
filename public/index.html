@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video + Audio Merger</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f13;
+      color: #e2e2e8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #1a1a24;
+      border: 1px solid #2e2e42;
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #666680;
+      margin-bottom: 2rem;
+    }
+
+    /* Upload zones */
+    .upload-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .drop-zone {
+      border: 2px dashed #3a3a55;
+      border-radius: 12px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #818cf8;
+      background: rgba(129,140,248,0.05);
+    }
+
+    .drop-zone.has-file {
+      border-color: #4ade80;
+      background: rgba(74,222,128,0.05);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .drop-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #9090b0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.3rem;
+    }
+
+    .drop-hint {
+      font-size: 0.75rem;
+      color: #555570;
+    }
+
+    .file-name {
+      font-size: 0.72rem;
+      color: #4ade80;
+      margin-top: 0.4rem;
+      word-break: break-all;
+    }
+
+    /* Section */
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #666680;
+      margin-bottom: 1.2rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      margin-bottom: 2rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #c0c0d8;
+    }
+
+    .value-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #818cf8;
+      min-width: 3rem;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #2e2e42;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #818cf8;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #c084fc;
+      transform: scale(1.2);
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    input[type="number"] {
+      background: #12121a;
+      border: 1px solid #3a3a55;
+      border-radius: 8px;
+      color: #e2e2e8;
+      font-size: 0.85rem;
+      padding: 0.55rem 0.8rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #818cf8;
+    }
+
+    /* Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #12121a;
+      border: 1px solid #2e2e42;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+    }
+
+    .toggle-label {
+      font-size: 0.85rem;
+      color: #c0c0d8;
+    }
+
+    .toggle-desc {
+      font-size: 0.72rem;
+      color: #555570;
+      margin-top: 0.15rem;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2e2e42;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #888;
+      border-radius: 50%;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    input:checked + .slider { background: rgba(129,140,248,0.3); }
+    input:checked + .slider::before {
+      transform: translateX(20px);
+      background: #818cf8;
+    }
+
+    /* Button */
+    .merge-btn {
+      width: 100%;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #818cf8, #c084fc);
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .merge-btn:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .merge-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Progress */
+    .progress-wrap {
+      display: none;
+      margin-top: 1.5rem;
+    }
+
+    .progress-wrap.visible { display: block; }
+
+    .progress-bar-bg {
+      background: #2e2e42;
+      border-radius: 6px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #818cf8, #c084fc);
+      border-radius: 6px;
+      width: 0%;
+      transition: width 0.3s;
+      animation: shimmer 1.5s infinite;
+      background-size: 200% 100%;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      color: #666680;
+      text-align: center;
+    }
+
+    /* Status messages */
+    .status {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      display: none;
+    }
+
+    .status.success {
+      background: rgba(74,222,128,0.1);
+      border: 1px solid rgba(74,222,128,0.3);
+      color: #4ade80;
+      display: block;
+    }
+
+    .status.error {
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.3);
+      color: #f87171;
+      display: block;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #2e2e42;
+      margin: 1.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Video + Audio Merger</h1>
+    <p class="subtitle">Combine your video and audio files with fine-tuned controls</p>
+
+    <!-- File Uploads -->
+    <div class="upload-row">
+      <div class="drop-zone" id="videoZone">
+        <input type="file" id="videoInput" accept="video/*" />
+        <span class="drop-icon">🎬</span>
+        <div class="drop-label">Video File</div>
+        <div class="drop-hint">MP4, MOV, AVI, MKV...</div>
+        <div class="file-name" id="videoName"></div>
+      </div>
+
+      <div class="drop-zone" id="audioZone">
+        <input type="file" id="audioInput" accept="audio/*" />
+        <span class="drop-icon">🎵</span>
+        <div class="drop-label">Audio File</div>
+        <div class="drop-hint">MP3, WAV, AAC, FLAC...</div>
+        <div class="file-name" id="audioName"></div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Adjustments -->
+    <div class="section-title">Adjustments</div>
+    <div class="controls">
+
+      <!-- Volume -->
+      <div class="control-row">
+        <div class="control-header">
+          <label for="volume">Audio Volume</label>
+          <span class="value-badge" id="volumeVal">100%</span>
+        </div>
+        <input type="range" id="volume" min="0" max="2" step="0.01" value="1" />
+      </div>
+
+      <!-- Audio Offset -->
+      <div class="control-row">
+        <div class="control-header">
+          <label for="audioOffset">Audio Start Offset</label>
+          <span class="value-badge" id="offsetVal">0.0s</span>
+        </div>
+        <input type="range" id="audioOffset" min="0" max="60" step="0.5" value="0" />
+      </div>
+
+      <!-- Trim -->
+      <div class="control-row">
+        <label>Trim Video</label>
+        <div class="time-row">
+          <div>
+            <label style="font-size:0.72rem; color:#555570; display:block; margin-bottom:0.3rem;">Start (seconds)</label>
+            <input type="number" id="trimStart" min="0" step="0.5" value="0" placeholder="0" />
+          </div>
+          <div>
+            <label style="font-size:0.72rem; color:#555570; display:block; margin-bottom:0.3rem;">End (seconds, blank = full)</label>
+            <input type="number" id="trimEnd" min="0" step="0.5" placeholder="e.g. 30" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Keep original audio -->
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Keep Original Video Audio</div>
+          <div class="toggle-desc">Mix original audio track with the new one</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="keepOriginal" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+    </div>
+
+    <!-- Merge button -->
+    <button class="merge-btn" id="mergeBtn" disabled>Merge Files</button>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text" id="progressText">Processing with ffmpeg...</div>
+    </div>
+
+    <!-- Status -->
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <script>
+    const videoInput = document.getElementById('videoInput');
+    const audioInput = document.getElementById('audioInput');
+    const videoZone = document.getElementById('videoZone');
+    const audioZone = document.getElementById('audioZone');
+    const videoName = document.getElementById('videoName');
+    const audioName = document.getElementById('audioName');
+    const mergeBtn = document.getElementById('mergeBtn');
+    const volumeSlider = document.getElementById('volume');
+    const volumeVal = document.getElementById('volumeVal');
+    const audioOffsetSlider = document.getElementById('audioOffset');
+    const offsetVal = document.getElementById('offsetVal');
+    const trimStart = document.getElementById('trimStart');
+    const trimEnd = document.getElementById('trimEnd');
+    const keepOriginal = document.getElementById('keepOriginal');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const statusMsg = document.getElementById('statusMsg');
+
+    // Slider display updates
+    volumeSlider.addEventListener('input', () => {
+      volumeVal.textContent = Math.round(volumeSlider.value * 100) + '%';
+    });
+
+    audioOffsetSlider.addEventListener('input', () => {
+      offsetVal.textContent = parseFloat(audioOffsetSlider.value).toFixed(1) + 's';
+    });
+
+    // File selection
+    function handleFile(input, zone, nameEl) {
+      input.addEventListener('change', () => {
+        if (input.files[0]) {
+          zone.classList.add('has-file');
+          nameEl.textContent = input.files[0].name;
+        }
+        checkReady();
+      });
+
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          input.files = dt.files;
+          zone.classList.add('has-file');
+          nameEl.textContent = file.name;
+          checkReady();
+        }
+      });
+    }
+
+    handleFile(videoInput, videoZone, videoName);
+    handleFile(audioInput, audioZone, audioName);
+
+    function checkReady() {
+      mergeBtn.disabled = !(videoInput.files[0] && audioInput.files[0]);
+    }
+
+    function showStatus(msg, type) {
+      statusMsg.textContent = msg;
+      statusMsg.className = 'status ' + type;
+    }
+
+    function hideStatus() {
+      statusMsg.className = 'status';
+    }
+
+    // Fake progress animation while waiting
+    let progressInterval = null;
+    function startProgress() {
+      progressWrap.classList.add('visible');
+      let fakeProgress = 0;
+      progressFill.style.width = '0%';
+      progressInterval = setInterval(() => {
+        // Ease toward 90%, never quite reaching
+        fakeProgress += (90 - fakeProgress) * 0.03;
+        progressFill.style.width = fakeProgress.toFixed(1) + '%';
+      }, 200);
+    }
+
+    function finishProgress(success) {
+      clearInterval(progressInterval);
+      progressFill.style.width = success ? '100%' : '0%';
+      setTimeout(() => {
+        progressWrap.classList.remove('visible');
+        progressFill.style.width = '0%';
+      }, 800);
+    }
+
+    // Merge
+    mergeBtn.addEventListener('click', async () => {
+      hideStatus();
+      mergeBtn.disabled = true;
+      progressText.textContent = 'Processing with ffmpeg...';
+      startProgress();
+
+      const formData = new FormData();
+      formData.append('video', videoInput.files[0]);
+      formData.append('audio', audioInput.files[0]);
+      formData.append('volume', volumeSlider.value);
+      formData.append('audioOffset', audioOffsetSlider.value);
+      formData.append('trimStart', trimStart.value || '0');
+      formData.append('trimEnd', trimEnd.value || '');
+      formData.append('keepOriginalAudio', keepOriginal.checked ? 'true' : 'false');
+
+      try {
+        const response = await fetch('/merge', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error || 'Server error');
+        }
+
+        finishProgress(true);
+
+        // Download the file
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'merged-output.mp4';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showStatus('Done! Your file is downloading.', 'success');
+      } catch (err) {
+        finishProgress(false);
+        showStatus('Error: ' + err.message, 'error');
+      } finally {
+        mergeBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
