@@ -46,8 +46,6 @@ app.post('/merge', upload.fields([
     volume = '1.0',
     origVolume = '1.0',
     audioOffset = '0',
-    trimStart = '0',
-    trimEnd = '',
     keepOriginalAudio = 'false'
   } = req.body;
 
@@ -57,8 +55,6 @@ app.post('/merge', upload.fields([
   const vol = parseFloat(volume) || 1.0;
   const origVol = parseFloat(origVolume) || 1.0;
   const offset = parseFloat(audioOffset) || 0;
-  const tStart = parseFloat(trimStart) || 0;
-  const tEnd = trimEnd ? parseFloat(trimEnd) : null;
   const keepOrig = keepOriginalAudio === 'true';
 
   let cmd = ffmpeg();
@@ -97,14 +93,6 @@ app.post('/merge', upload.fields([
     '-c:a', 'aac',
     '-shortest'
   ]);
-
-  // Trim
-  if (tStart > 0) {
-    cmd.outputOptions(['-ss', tStart.toString()]);
-  }
-  if (tEnd !== null) {
-    cmd.outputOptions(['-to', tEnd.toString()]);
-  }
 
   cmd.output(outputPath);
 

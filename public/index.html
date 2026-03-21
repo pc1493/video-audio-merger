@@ -24,7 +24,7 @@
       border-radius: 16px;
       padding: 2.5rem;
       width: 100%;
-      max-width: 600px;
+      max-width: 560px;
       box-shadow: 0 8px 40px rgba(0,0,0,0.5);
     }
 
@@ -59,18 +59,25 @@
       cursor: pointer;
       transition: border-color 0.2s, background 0.2s;
       position: relative;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
-    .drop-zone:hover, .drop-zone.dragover {
+    .drop-zone:hover:not(.has-file), .drop-zone.dragover {
       border-color: #818cf8;
       background: rgba(129,140,248,0.05);
     }
 
     .drop-zone.has-file {
       border-color: #4ade80;
-      background: rgba(74,222,128,0.05);
+      background: rgba(74,222,128,0.04);
+      cursor: default;
     }
 
+    /* The invisible file input covers the zone only when no file loaded */
     .drop-zone input[type="file"] {
       position: absolute;
       inset: 0;
@@ -78,6 +85,10 @@
       cursor: pointer;
       width: 100%;
       height: 100%;
+    }
+
+    .drop-zone.has-file input[type="file"] {
+      display: none;
     }
 
     .drop-icon {
@@ -92,22 +103,50 @@
       color: #9090b0;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.25rem;
     }
 
     .drop-hint {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: #555570;
     }
 
-    .file-name {
-      font-size: 0.72rem;
+    /* Loaded state */
+    .loaded-name {
+      font-size: 0.75rem;
       color: #4ade80;
-      margin-top: 0.4rem;
+      font-weight: 500;
       word-break: break-all;
+      margin-bottom: 0.6rem;
+      line-height: 1.4;
     }
 
-    /* Section */
+    .clear-btn {
+      background: rgba(248,113,113,0.12);
+      border: 1px solid rgba(248,113,113,0.3);
+      border-radius: 6px;
+      color: #f87171;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      cursor: pointer;
+      transition: background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .clear-btn:hover {
+      background: rgba(248,113,113,0.22);
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #2e2e42;
+      margin: 1.5rem 0;
+    }
+
+    /* Section label */
     .section-title {
       font-size: 0.75rem;
       font-weight: 700;
@@ -117,36 +156,66 @@
       margin-bottom: 1.2rem;
     }
 
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 1.4rem;
+    /* Volume block */
+    .volume-block {
       margin-bottom: 2rem;
     }
 
-    .control-row {
+    /* Track tabs */
+    .track-tabs {
       display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
     }
 
-    .control-header {
+    .track-tab {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #3a3a55;
+      border-radius: 8px;
+      background: transparent;
+      color: #666680;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .track-tab.active {
+      border-color: #818cf8;
+      background: rgba(129,140,248,0.12);
+      color: #c0c8ff;
+    }
+
+    .track-tab.disabled-tab {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Slider row */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .slider-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    label {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: #c0c0d8;
+    .slider-label {
+      font-size: 0.82rem;
+      color: #9090b0;
     }
 
-    .value-badge {
-      font-size: 0.8rem;
-      font-weight: 600;
+    .vol-pct {
+      font-size: 1rem;
+      font-weight: 700;
       color: #818cf8;
-      min-width: 3rem;
+      min-width: 3.5rem;
       text-align: right;
     }
 
@@ -162,8 +231,8 @@
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       background: #818cf8;
       cursor: pointer;
@@ -172,67 +241,10 @@
 
     input[type="range"]::-webkit-slider-thumb:hover {
       background: #c084fc;
-      transform: scale(1.2);
+      transform: scale(1.15);
     }
 
-    .time-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-
-    input[type="number"] {
-      background: #12121a;
-      border: 1px solid #3a3a55;
-      border-radius: 8px;
-      color: #e2e2e8;
-      font-size: 0.85rem;
-      padding: 0.55rem 0.8rem;
-      width: 100%;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input[type="number"]:focus {
-      border-color: #818cf8;
-    }
-
-    /* Volume track selector */
-    .vol-track-tabs {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 0.6rem;
-    }
-
-    .vol-tab {
-      flex: 1;
-      padding: 0.4rem 0.6rem;
-      border: 1px solid #3a3a55;
-      border-radius: 7px;
-      background: transparent;
-      color: #666680;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
-    }
-
-    .vol-tab.active {
-      border-color: #818cf8;
-      background: rgba(129,140,248,0.12);
-      color: #818cf8;
-    }
-
-    .orig-volume-row {
-      display: none;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .orig-volume-row.visible { display: flex; }
-
-    /* Toggle */
+    /* Keep-original toggle */
     .toggle-row {
       display: flex;
       align-items: center;
@@ -241,6 +253,7 @@
       border: 1px solid #2e2e42;
       border-radius: 10px;
       padding: 0.75rem 1rem;
+      margin-bottom: 2rem;
     }
 
     .toggle-label {
@@ -264,7 +277,7 @@
 
     .switch input { opacity: 0; width: 0; height: 0; }
 
-    .slider {
+    .sw-track {
       position: absolute;
       inset: 0;
       background: #2e2e42;
@@ -273,7 +286,7 @@
       transition: background 0.2s;
     }
 
-    .slider::before {
+    .sw-track::before {
       content: '';
       position: absolute;
       width: 18px;
@@ -285,13 +298,18 @@
       transition: transform 0.2s, background 0.2s;
     }
 
-    input:checked + .slider { background: rgba(129,140,248,0.3); }
-    input:checked + .slider::before {
+    input:checked + .sw-track { background: rgba(129,140,248,0.35); }
+    input:checked + .sw-track::before {
       transform: translateX(20px);
       background: #818cf8;
     }
 
-    /* Button */
+    /* Audio offset */
+    .offset-block {
+      margin-bottom: 2rem;
+    }
+
+    /* Merge button */
     .merge-btn {
       width: 100%;
       padding: 0.9rem;
@@ -312,7 +330,7 @@
     }
 
     .merge-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       cursor: not-allowed;
       transform: none;
     }
@@ -339,13 +357,6 @@
       border-radius: 6px;
       width: 0%;
       transition: width 0.3s;
-      animation: shimmer 1.5s infinite;
-      background-size: 200% 100%;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
     }
 
     .progress-text {
@@ -354,7 +365,7 @@
       text-align: center;
     }
 
-    /* Status messages */
+    /* Status */
     .status {
       margin-top: 1rem;
       padding: 0.75rem 1rem;
@@ -376,215 +387,262 @@
       color: #f87171;
       display: block;
     }
-
-    .divider {
-      border: none;
-      border-top: 1px solid #2e2e42;
-      margin: 1.5rem 0;
-    }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>Video + Audio Merger</h1>
-    <p class="subtitle">Combine your video and audio files with fine-tuned controls</p>
+    <p class="subtitle">Upload your files, adjust volumes, download merged MP4</p>
 
     <!-- File Uploads -->
     <div class="upload-row">
+      <!-- Video -->
       <div class="drop-zone" id="videoZone">
-        <input type="file" id="videoInput" accept="video/*" />
+        <input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,video/*" />
         <span class="drop-icon">🎬</span>
-        <div class="drop-label">Video File</div>
-        <div class="drop-hint">MP4, MOV, AVI, MKV...</div>
-        <div class="file-name" id="videoName"></div>
+        <div class="drop-label">Video</div>
+        <div class="drop-hint">MP4, MOV, AVI, MKV…</div>
+        <div class="loaded-name" id="videoName" style="display:none"></div>
+        <button class="clear-btn" id="videoClear" style="display:none" type="button">✕ Remove</button>
       </div>
 
+      <!-- Audio -->
       <div class="drop-zone" id="audioZone">
-        <input type="file" id="audioInput" accept="audio/*" />
+        <input type="file" id="audioInput" accept="audio/mpeg,audio/wav,audio/aac,audio/flac,audio/ogg,audio/x-m4a,audio/*" />
         <span class="drop-icon">🎵</span>
-        <div class="drop-label">Audio File</div>
-        <div class="drop-hint">MP3, WAV, AAC, FLAC...</div>
-        <div class="file-name" id="audioName"></div>
+        <div class="drop-label">Audio</div>
+        <div class="drop-hint">MP3, WAV, AAC, FLAC…</div>
+        <div class="loaded-name" id="audioName" style="display:none"></div>
+        <button class="clear-btn" id="audioClear" style="display:none" type="button">✕ Remove</button>
       </div>
     </div>
 
     <hr class="divider" />
 
-    <!-- Adjustments -->
-    <div class="section-title">Adjustments</div>
-    <div class="controls">
+    <!-- Volume -->
+    <div class="section-title">Volume</div>
 
-      <!-- Volume -->
-      <div class="control-row">
-        <div class="control-header">
-          <label>Volume</label>
-        </div>
-        <div class="vol-track-tabs">
-          <button class="vol-tab active" data-track="new" type="button">New Audio Track</button>
-          <button class="vol-tab" data-track="orig" type="button">Original Video Audio</button>
-        </div>
-
-        <!-- New audio volume -->
-        <div id="newVolumeRow">
-          <div class="control-header">
-            <label for="volume" style="font-size:0.75rem; color:#555570;">New Audio Level</label>
-            <span class="value-badge" id="volumeVal">100%</span>
-          </div>
-          <input type="range" id="volume" min="0" max="2" step="0.01" value="1" />
-        </div>
-
-        <!-- Original audio volume (only useful when keepOriginal is on) -->
-        <div class="orig-volume-row" id="origVolumeRow">
-          <div class="control-header">
-            <label for="origVolume" style="font-size:0.75rem; color:#555570;">Original Audio Level</label>
-            <span class="value-badge" id="origVolumeVal">100%</span>
-          </div>
-          <input type="range" id="origVolume" min="0" max="2" step="0.01" value="1" />
-          <div style="font-size:0.72rem; color:#555570; margin-top:0.2rem;">
-            Only applied when "Keep Original Video Audio" is enabled
-          </div>
-        </div>
+    <div class="volume-block">
+      <div class="track-tabs">
+        <button class="track-tab active" data-track="new" type="button">New Audio Track</button>
+        <button class="track-tab disabled-tab" data-track="orig" id="origTab" type="button" title="Enable 'Keep Original Audio' to adjust this">Original Video Audio</button>
       </div>
 
-      <!-- Audio Offset -->
-      <div class="control-row">
-        <div class="control-header">
-          <label for="audioOffset">Audio Start Offset</label>
-          <span class="value-badge" id="offsetVal">0.0s</span>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label" id="volLabel">New Audio Track volume</span>
+          <span class="vol-pct" id="volPct">100%</span>
         </div>
-        <input type="range" id="audioOffset" min="0" max="60" step="0.5" value="0" />
+        <input type="range" id="volSlider" min="0" max="2" step="0.01" value="1" />
       </div>
-
-      <!-- Trim -->
-      <div class="control-row">
-        <label>Trim Video</label>
-        <div class="time-row">
-          <div>
-            <label style="font-size:0.72rem; color:#555570; display:block; margin-bottom:0.3rem;">Start (seconds)</label>
-            <input type="number" id="trimStart" min="0" step="0.5" value="0" placeholder="0" />
-          </div>
-          <div>
-            <label style="font-size:0.72rem; color:#555570; display:block; margin-bottom:0.3rem;">End (seconds, blank = full)</label>
-            <input type="number" id="trimEnd" min="0" step="0.5" placeholder="e.g. 30" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Keep original audio -->
-      <div class="toggle-row">
-        <div>
-          <div class="toggle-label">Keep Original Video Audio</div>
-          <div class="toggle-desc">Mix original audio track with the new one</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="keepOriginal" />
-          <span class="slider"></span>
-        </label>
-      </div>
-
     </div>
 
-    <!-- Merge button -->
-    <button class="merge-btn" id="mergeBtn" disabled>Merge Files</button>
+    <!-- Keep original audio toggle -->
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Keep Original Video Audio</div>
+        <div class="toggle-desc">Mix the video's original audio with your new track</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="keepOriginal" />
+        <span class="sw-track"></span>
+      </label>
+    </div>
 
-    <!-- Progress -->
+    <!-- Audio offset -->
+    <div class="offset-block">
+      <div class="section-title">Audio Start Offset</div>
+      <div class="slider-row">
+        <div class="slider-header">
+          <span class="slider-label">Delay new audio by</span>
+          <span class="vol-pct" id="offsetPct" style="font-size:0.9rem;">0.0s</span>
+        </div>
+        <input type="range" id="offsetSlider" min="0" max="60" step="0.5" value="0" />
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <button class="merge-btn" id="mergeBtn" disabled>Merge &amp; Download</button>
+
     <div class="progress-wrap" id="progressWrap">
       <div class="progress-bar-bg">
         <div class="progress-bar-fill" id="progressFill"></div>
       </div>
-      <div class="progress-text" id="progressText">Processing with ffmpeg...</div>
+      <div class="progress-text" id="progressText">Processing…</div>
     </div>
 
-    <!-- Status -->
     <div class="status" id="statusMsg"></div>
   </div>
 
   <script>
-    const videoInput = document.getElementById('videoInput');
-    const audioInput = document.getElementById('audioInput');
-    const videoZone = document.getElementById('videoZone');
-    const audioZone = document.getElementById('audioZone');
-    const videoName = document.getElementById('videoName');
-    const audioName = document.getElementById('audioName');
-    const mergeBtn = document.getElementById('mergeBtn');
-    const volumeSlider = document.getElementById('volume');
-    const volumeVal = document.getElementById('volumeVal');
-    const origVolumeSlider = document.getElementById('origVolume');
-    const origVolumeVal = document.getElementById('origVolumeVal');
-    const volTabs = document.querySelectorAll('.vol-tab');
-    const origVolumeRow = document.getElementById('origVolumeRow');
-    const audioOffsetSlider = document.getElementById('audioOffset');
-    const offsetVal = document.getElementById('offsetVal');
-    const trimStart = document.getElementById('trimStart');
-    const trimEnd = document.getElementById('trimEnd');
+    // ── Elements ──────────────────────────────────────────────
+    const videoInput  = document.getElementById('videoInput');
+    const audioInput  = document.getElementById('audioInput');
+    const videoZone   = document.getElementById('videoZone');
+    const audioZone   = document.getElementById('audioZone');
+    const videoName   = document.getElementById('videoName');
+    const audioName   = document.getElementById('audioName');
+    const videoClear  = document.getElementById('videoClear');
+    const audioClear  = document.getElementById('audioClear');
+    const mergeBtn    = document.getElementById('mergeBtn');
     const keepOriginal = document.getElementById('keepOriginal');
+    const origTab     = document.getElementById('origTab');
+    const trackTabs   = document.querySelectorAll('.track-tab');
+    const volSlider   = document.getElementById('volSlider');
+    const volPct      = document.getElementById('volPct');
+    const volLabel    = document.getElementById('volLabel');
+    const offsetSlider = document.getElementById('offsetSlider');
+    const offsetPct   = document.getElementById('offsetPct');
     const progressWrap = document.getElementById('progressWrap');
     const progressFill = document.getElementById('progressFill');
     const progressText = document.getElementById('progressText');
-    const statusMsg = document.getElementById('statusMsg');
+    const statusMsg   = document.getElementById('statusMsg');
 
-    // Volume tab switching
-    volTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        volTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        if (tab.dataset.track === 'orig') {
-          origVolumeRow.classList.add('visible');
-          document.getElementById('newVolumeRow').style.display = 'none';
-        } else {
-          origVolumeRow.classList.remove('visible');
-          document.getElementById('newVolumeRow').style.display = '';
-        }
+    // ── State ─────────────────────────────────────────────────
+    // Each track stores its own volume so switching tabs remembers the value
+    const volumes = { new: 1.0, orig: 1.0 };
+    let activeTrack = 'new';
+
+    // ── File type validation ──────────────────────────────────
+    const VIDEO_TYPES = /^video\//;
+    const AUDIO_TYPES = /^audio\//;
+
+    function isValidVideo(file) { return VIDEO_TYPES.test(file.type); }
+    function isValidAudio(file) { return AUDIO_TYPES.test(file.type); }
+
+    // ── File zone setup ───────────────────────────────────────
+    function setupZone(input, zone, nameEl, clearBtn, validator, friendlyType) {
+      // Click on zone triggers file picker (only when no file loaded)
+      zone.addEventListener('click', (e) => {
+        if (zone.classList.contains('has-file')) return;
+        if (e.target === clearBtn) return;
+        input.click();
       });
-    });
 
-    // Slider display updates
-    volumeSlider.addEventListener('input', () => {
-      volumeVal.textContent = Math.round(volumeSlider.value * 100) + '%';
-    });
-
-    origVolumeSlider.addEventListener('input', () => {
-      origVolumeVal.textContent = Math.round(origVolumeSlider.value * 100) + '%';
-    });
-
-    audioOffsetSlider.addEventListener('input', () => {
-      offsetVal.textContent = parseFloat(audioOffsetSlider.value).toFixed(1) + 's';
-    });
-
-    // File selection
-    function handleFile(input, zone, nameEl) {
       input.addEventListener('change', () => {
-        if (input.files[0]) {
-          zone.classList.add('has-file');
-          nameEl.textContent = input.files[0].name;
+        const file = input.files[0];
+        if (!file) return;
+        if (!validator(file)) {
+          showStatus(`"${file.name}" is not a valid ${friendlyType} file.`, 'error');
+          input.value = '';
+          return;
         }
-        checkReady();
+        setFile(zone, nameEl, clearBtn, file.name);
       });
 
-      zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+      // Drag and drop
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (!zone.classList.contains('has-file')) zone.classList.add('dragover');
+      });
       zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
       zone.addEventListener('drop', (e) => {
         e.preventDefault();
         zone.classList.remove('dragover');
+        if (zone.classList.contains('has-file')) return;
         const file = e.dataTransfer.files[0];
-        if (file) {
-          const dt = new DataTransfer();
-          dt.items.add(file);
-          input.files = dt.files;
-          zone.classList.add('has-file');
-          nameEl.textContent = file.name;
-          checkReady();
+        if (!file) return;
+        if (!validator(file)) {
+          showStatus(`"${file.name}" is not a valid ${friendlyType} file.`, 'error');
+          return;
         }
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        setFile(zone, nameEl, clearBtn, file.name);
+      });
+
+      // Clear button
+      clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearFile(input, zone, nameEl, clearBtn);
       });
     }
 
-    handleFile(videoInput, videoZone, videoName);
-    handleFile(audioInput, audioZone, audioName);
+    function setFile(zone, nameEl, clearBtn, name) {
+      zone.classList.add('has-file');
+      // Hide the upload prompt children (icon, label, hint)
+      zone.querySelectorAll('.drop-icon, .drop-label, .drop-hint').forEach(el => el.style.display = 'none');
+      nameEl.textContent = name;
+      nameEl.style.display = 'block';
+      clearBtn.style.display = 'inline-flex';
+      hideStatus();
+      checkReady();
+    }
+
+    function clearFile(input, zone, nameEl, clearBtn) {
+      input.value = '';
+      zone.classList.remove('has-file');
+      zone.querySelectorAll('.drop-icon, .drop-label, .drop-hint').forEach(el => el.style.display = '');
+      nameEl.style.display = 'none';
+      clearBtn.style.display = 'none';
+      checkReady();
+    }
+
+    setupZone(videoInput, videoZone, videoName, videoClear, isValidVideo, 'video');
+    setupZone(audioInput, audioZone, audioName, audioClear, isValidAudio, 'audio');
 
     function checkReady() {
       mergeBtn.disabled = !(videoInput.files[0] && audioInput.files[0]);
     }
 
+    // ── Volume tabs ───────────────────────────────────────────
+    trackTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        if (tab.classList.contains('disabled-tab')) return;
+        // Save current slider value to the outgoing track
+        volumes[activeTrack] = parseFloat(volSlider.value);
+        // Switch
+        activeTrack = tab.dataset.track;
+        trackTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        // Load the new track's saved value
+        volSlider.value = volumes[activeTrack];
+        updateVolDisplay();
+      });
+    });
+
+    function updateVolDisplay() {
+      const pct = Math.round(volSlider.value * 100);
+      volPct.textContent = pct + '%';
+      volLabel.textContent = activeTrack === 'new'
+        ? 'New Audio Track volume'
+        : 'Original Video Audio volume';
+    }
+
+    volSlider.addEventListener('input', () => {
+      volumes[activeTrack] = parseFloat(volSlider.value);
+      updateVolDisplay();
+    });
+
+    // ── Keep original toggle ──────────────────────────────────
+    // Enables/disables the Original Video Audio tab
+    keepOriginal.addEventListener('change', () => {
+      if (keepOriginal.checked) {
+        origTab.classList.remove('disabled-tab');
+        origTab.title = '';
+      } else {
+        origTab.classList.add('disabled-tab');
+        origTab.title = "Enable 'Keep Original Audio' to adjust this";
+        // If currently on orig tab, switch back to new
+        if (activeTrack === 'orig') {
+          volumes['orig'] = parseFloat(volSlider.value);
+          activeTrack = 'new';
+          trackTabs.forEach(t => t.classList.remove('active'));
+          document.querySelector('[data-track="new"]').classList.add('active');
+          volSlider.value = volumes['new'];
+          updateVolDisplay();
+        }
+      }
+    });
+
+    // ── Offset slider ─────────────────────────────────────────
+    offsetSlider.addEventListener('input', () => {
+      offsetPct.textContent = parseFloat(offsetSlider.value).toFixed(1) + 's';
+    });
+
+    // ── Status helpers ────────────────────────────────────────
     function showStatus(msg, type) {
       statusMsg.textContent = msg;
       statusMsg.className = 'status ' + type;
@@ -594,16 +652,16 @@
       statusMsg.className = 'status';
     }
 
-    // Fake progress animation while waiting
+    // ── Progress animation ────────────────────────────────────
     let progressInterval = null;
+
     function startProgress() {
       progressWrap.classList.add('visible');
-      let fakeProgress = 0;
+      let p = 0;
       progressFill.style.width = '0%';
       progressInterval = setInterval(() => {
-        // Ease toward 90%, never quite reaching
-        fakeProgress += (90 - fakeProgress) * 0.03;
-        progressFill.style.width = fakeProgress.toFixed(1) + '%';
+        p += (90 - p) * 0.03;
+        progressFill.style.width = p.toFixed(1) + '%';
       }, 200);
     }
 
@@ -616,37 +674,31 @@
       }, 800);
     }
 
-    // Merge
+    // ── Merge ─────────────────────────────────────────────────
     mergeBtn.addEventListener('click', async () => {
       hideStatus();
       mergeBtn.disabled = true;
-      progressText.textContent = 'Processing with ffmpeg...';
+      progressText.textContent = 'Processing with ffmpeg…';
       startProgress();
 
       const formData = new FormData();
       formData.append('video', videoInput.files[0]);
       formData.append('audio', audioInput.files[0]);
-      formData.append('volume', volumeSlider.value);
-      formData.append('origVolume', origVolumeSlider.value);
-      formData.append('audioOffset', audioOffsetSlider.value);
-      formData.append('trimStart', trimStart.value || '0');
-      formData.append('trimEnd', trimEnd.value || '');
+      formData.append('volume', volumes['new'].toFixed(2));
+      formData.append('origVolume', volumes['orig'].toFixed(2));
+      formData.append('audioOffset', offsetSlider.value);
       formData.append('keepOriginalAudio', keepOriginal.checked ? 'true' : 'false');
 
       try {
-        const response = await fetch('/merge', {
-          method: 'POST',
-          body: formData
-        });
+        const response = await fetch('/merge', { method: 'POST', body: formData });
 
         if (!response.ok) {
-          const err = await response.json();
+          const err = await response.json().catch(() => ({ error: 'Server error' }));
           throw new Error(err.error || 'Server error');
         }
 
         finishProgress(true);
 
-        // Download the file
         const blob = await response.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -662,7 +714,7 @@
         finishProgress(false);
         showStatus('Error: ' + err.message, 'error');
       } finally {
-        mergeBtn.disabled = false;
+        mergeBtn.disabled = !(videoInput.files[0] && audioInput.files[0]);
       }
     });
   </script>
